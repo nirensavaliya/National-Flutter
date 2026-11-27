@@ -4,6 +4,7 @@ import 'package:gurukrupa/app/commons/app_colors.dart';
 import 'package:gurukrupa/app/data/common_widget/common_textfeild.dart';
 
 import '../../../commons/all.dart';
+import '../model/item_image_response_model.dart';
 
 class SalesOrderFormSection extends StatelessWidget {
   const SalesOrderFormSection({
@@ -634,6 +635,11 @@ class CustomSizeDialog extends StatefulWidget {
     required this.onCancel,
     required this.onSave,
     this.imageUrl,
+    required this.images,
+    required this.selectedImage,
+    required this.isImagesLoading,
+    required this.selectedColor,
+    required this.onColorSelected,
   });
 
   final String itemName;
@@ -644,6 +650,11 @@ class CustomSizeDialog extends StatefulWidget {
   final VoidCallback onCancel;
   final VoidCallback onSave;
   final String? imageUrl;
+  final RxList<ItemImageData> images;
+  final RxString selectedImage;
+  final RxString selectedColor;
+  final RxBool isImagesLoading;
+  final ValueChanged<String> onColorSelected;
 
   @override
   State<CustomSizeDialog> createState() => _CustomSizeDialogState();
@@ -675,6 +686,185 @@ class _CustomSizeDialogState extends State<CustomSizeDialog> {
   }
 
   void _recalculate() => setState(() {});
+
+  Widget _placeholderImage({double size = 80}) {
+    return Image.asset(
+      AppImages.appIcon_g,
+      width: size,
+      height: size,
+      fit: BoxFit.cover,
+    );
+  }
+
+  /// Upar wali badi image: selected image, nahi to item ki default image
+  Widget _buildMainImage() {
+    return Obx(() {
+      final selected = widget.selectedImage.value.trim();
+      final fallback = (widget.imageUrl ?? '').trim();
+      final img = selected.isNotEmpty ? selected : fallback;
+
+      return Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: SplashColors.nightSky.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: img.isNotEmpty
+              ? Image.network(
+            img,
+            key: ValueKey(img),
+            width: 130,
+            height: 130,
+            fit: BoxFit.cover,
+            loadingBuilder: (context, child, progress) {
+              if (progress == null) return child;
+              return const ShimmerBox(width: 120, height: 120, radius: 12);
+            },
+            errorBuilder: (context, error, stackTrace) =>
+                _placeholderImage(size: 90),
+          )
+              : _placeholderImage(size: 90),
+        ),
+      );
+    });
+  }
+
+  /// Neeche ke thumbnail boxes (API se aayi images)
+  Widget _buildThumbnails() {
+    return Obx(() {
+      if (widget.isImagesLoading.value) {
+        return Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(
+              3,
+                  (i) => const Padding(
+                padding: EdgeInsets.only(right: 8),
+                child: ShimmerBox(width: 58, height: 58, radius: 10),
+              ),
+            ),
+          ),
+        );
+      }
+
+      if (widget.images.isEmpty) return const SizedBox.shrink();
+
+      // unique colors
+      final colors = widget.images
+          .map((e) => (e.color ?? '').trim())
+          .where((e) => e.isNotEmpty)
+          .toSet()
+          .toList();
+
+      final activeColor = widget.selectedColor.value;
+      final list = activeColor.isEmpty
+          ? widget.images.toList()
+          : widget.images
+          .where((e) => (e.color ?? '').trim() == activeColor)
+          .toList();
+      final selectedImg = widget.selectedImage.value;
+
+      return Column(
+        children: [
+          // ---- Color chips ----
+          if (colors.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: colors.map((c) {
+                  final isSel = c == activeColor;
+                  return GestureDetector(
+                    onTap: () => widget.onColorSelected(c),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: isSel ? SplashColors.accent : Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: isSel
+                              ? SplashColors.accent
+                              : SplashColors.nightSky.withOpacity(0.3),
+                        ),
+                      ),
+                      child: Text(
+                        c,
+                        style: TextStyle(
+                          fontFamily: FontFamily.medium,
+                          fontSize: 12,
+                          color: isSel
+                              ? SplashColors.nightSkyDeep
+                              : SplashColors.nightSky,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+
+          // ---- Thumbnails (selected color ki) ----
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: SizedBox(
+              height: 58,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                shrinkWrap: true,
+                itemCount: list.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, i) {
+                  final url = list[i].imageurl ?? '';
+                  final isSel = selectedImg == url;
+                  return GestureDetector(
+                    onTap: () => widget.selectedImage.value = url,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      width: 58,
+                      height: 58,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color:
+                          isSel ? SplashColors.accent : Colors.grey.shade300,
+                          width: isSel ? 2.5 : 1,
+                        ),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.network(
+                          url,
+                          fit: BoxFit.cover,
+                          loadingBuilder: (context, child, progress) {
+                            if (progress == null) return child;
+                            return const ShimmerBox(
+                                width: 58, height: 58, radius: 8);
+                          },
+                          errorBuilder: (_, __, ___) => const Icon(
+                            Icons.broken_image_outlined,
+                            size: 22,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      );
+    });
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -727,38 +917,14 @@ class _CustomSizeDialogState extends State<CustomSizeDialog> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Main (selected) image + thumbnails
                   Center(
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: SplashColors.nightSky.withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: widget.imageUrl != null &&
-                                widget.imageUrl!.trim().isNotEmpty
-                            ? Image.network(
-                                widget.imageUrl!,
-                                width: 100,
-                                height: 100,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Image.asset(
-                                    AppImages.appIcon_g,
-                                    width: 80,
-                                    height: 80,
-                                    fit: BoxFit.cover,
-                                  );
-                                },
-                              )
-                            : Image.asset(
-                                AppImages.appIcon_g,
-                                width: 80,
-                                height: 80,
-                                fit: BoxFit.cover,
-                              ),
-                      ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _buildMainImage(),
+                        _buildThumbnails(),
+                      ],
                     ),
                   ),
                   const Gap(14),
@@ -796,7 +962,8 @@ class _CustomSizeDialogState extends State<CustomSizeDialog> {
                           // iOS number pad has no Next key; text + filter keeps digits only.
                           textInputType: TextInputType.text,
                           inputFormatters: [
-                       FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
+                            FilteringTextInputFormatter.allow(
+                                RegExp(r'^\d*\.?\d*$')),
                           ],
                           onFieldSubmitted: (_) =>
                               FocusScope.of(context).requestFocus(_widthFocus),
@@ -815,7 +982,8 @@ class _CustomSizeDialogState extends State<CustomSizeDialog> {
                           textInputAction: TextInputAction.next,
                           textInputType: TextInputType.text,
                           inputFormatters: [
-                            FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
+                            FilteringTextInputFormatter.allow(
+                                RegExp(r'^\d*\.?\d*$')),
                           ],
                           onFieldSubmitted: (_) =>
                               FocusScope.of(context).requestFocus(_pieceFocus),
@@ -837,49 +1005,13 @@ class _CustomSizeDialogState extends State<CustomSizeDialog> {
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
                           ],
-                          onFieldSubmitted: (_) =>
-                              FocusScope.of(context).requestFocus(_remarksFocus),
+                          onFieldSubmitted: (_) => FocusScope.of(context)
+                              .requestFocus(_remarksFocus),
                           onChanged: (_) => _recalculate(),
                         ),
                       ),
                     ],
                   ),
-                  // const Gap(12),
-                  // Container(
-                  //   width: double.infinity,
-                  //   padding: const EdgeInsets.symmetric(
-                  //     horizontal: 14,
-                  //     vertical: 12,
-                  //   ),
-                  //   decoration: BoxDecoration(
-                  //     color: SplashColors.accent.withOpacity(0.12),
-                  //     borderRadius: BorderRadius.circular(12),
-                  //     border: Border.all(
-                  //       color: SplashColors.accent.withOpacity(0.35),
-                  //     ),
-                  //   ),
-                  //   child: Row(
-                  //     children: [
-                  //       Text(
-                  //         '= Sq.ft',
-                  //         style: TextStyle(
-                  //           fontFamily: FontFamily.medium,
-                  //           fontSize: FontSize.s14,
-                  //           color: SplashColors.nightSky,
-                  //         ),
-                  //       ),
-                  //       const Spacer(),
-                  //       Text(
-                  //         _sqFtLabel,
-                  //         style: TextStyle(
-                  //           fontFamily: FontFamily.bold,
-                  //           fontSize: FontSize.s16,
-                  //           color: SplashColors.nightSkyDeep,
-                  //         ),
-                  //       ),
-                  //     ],
-                  //   ),
-                  // ),
                   const Gap(16),
                   CommonTextField(
                     borderRadius: 12,
@@ -945,6 +1077,63 @@ class _CustomSizeDialogState extends State<CustomSizeDialog> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class ShimmerBox extends StatefulWidget {
+  const ShimmerBox({
+    super.key,
+    required this.width,
+    required this.height,
+    this.radius = 10,
+  });
+
+  final double width;
+  final double height;
+  final double radius;
+
+  @override
+  State<ShimmerBox> createState() => _ShimmerBoxState();
+}
+
+class _ShimmerBoxState extends State<ShimmerBox>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _anim = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _anim,
+      builder: (context, _) {
+        final t = _anim.value;
+        return Container(
+          width: widget.width,
+          height: widget.height,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(widget.radius),
+            gradient: LinearGradient(
+              begin: Alignment(-1.5 + 3 * t, 0),
+              end: Alignment(-0.5 + 3 * t, 0),
+              colors: [
+                Colors.grey.shade300,
+                Colors.grey.shade100,
+                Colors.grey.shade300,
+              ],
+              stops: const [0.2, 0.5, 0.8],
+            ),
+          ),
+        );
+      },
     );
   }
 }

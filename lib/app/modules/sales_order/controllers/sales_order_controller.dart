@@ -24,6 +24,7 @@ import '../../quotation/model/new_serial_model.dart';
 import '../../quotation/model/quoation_list_model.dart';
 import '../../quotation/model/quotation_pdf_model.dart';
 import '../../quotation/model/save_quotation_model.dart';
+import '../model/item_image_response_model.dart';
 import '../model/sale_order_model.dart';
 import '../services/sales_order_cart_service.dart';
 import '../views/sales_order_form_ui.dart';
@@ -88,7 +89,32 @@ class SalesOrderController extends GetxController {
 
   bool isCustomer = false;
 
+  final RxList<ItemImageData> itemImages = <ItemImageData>[].obs;
+  final RxString selectedItemImage = ''.obs;
+  final RxBool isItemImagesLoading = false.obs;
+  int _imageRequestItemId = 0;
+  final RxString selectedColor = ''.obs;
+  final Map<ItemData, String> selectedColors = {};
+
   CustomerDetailResponse customerDetail = CustomerDetailResponse();
+
+  List<String> get availableColors => itemImages
+      .map((e) => (e.color ?? '').trim())
+      .where((e) => e.isNotEmpty)
+      .toSet()
+      .toList();
+
+  List<ItemImageData> get filteredImages => selectedColor.value.isEmpty
+      ? itemImages.toList()
+      : itemImages
+      .where((e) => (e.color ?? '').trim() == selectedColor.value)
+      .toList();
+
+  void selectColor(String color) {
+    selectedColor.value = color;
+    final list = filteredImages;
+    if (list.isNotEmpty) selectedItemImage.value = list.first.imageurl ?? '';
+  }
 
   List invoiceList = [
     'Bill of Supply',
@@ -175,6 +201,45 @@ class SalesOrderController extends GetxController {
     }
   }
 
+  Future<void> getItemImagesApi(int itemId) async {
+    _imageRequestItemId = itemId;
+    itemImages.clear();
+    isItemImagesLoading.value = true;
+
+    try {
+      // GET API hai, isliye query param apiName me hi laga diya
+      final data = await GetAPIFunction().apiCall(
+        apiName: "${Constants.GetItemImages}?ItemId=$itemId",
+        context: Get.context!,
+        params: FormData.fromMap({}),
+      );
+
+      // dialog band hoke dusra item khul gaya ho to purana response ignore
+      if (_imageRequestItemId != itemId) return;
+
+      var responseData = data is String ? jsonDecode(data) : data;
+      ItemImageResponse model = ItemImageResponse.fromJson(responseData);
+
+      if (model.statusCode == 200) {
+        itemImages.value = (model.data ?? [])
+            .where((e) => (e.imageurl ?? '').isNotEmpty)
+            .toList();
+
+        // pehla color auto-select
+        final colors = availableColors;
+        if (colors.isNotEmpty) {
+          selectColor(colors.first);
+        } else if (itemImages.isNotEmpty) {
+          selectedItemImage.value = itemImages.first.imageurl ?? '';
+        }
+      }
+    } catch (e) {
+      debugPrint("getItemImagesApi error: $e");
+    } finally {
+      if (_imageRequestItemId == itemId) isItemImagesLoading.value = false;
+    }
+  }
+
   Future<void> getCategoryListApi(BuildContext context) async {
     final data = await GetAPIFunction().apiCall(
       apiName: Constants.getCategoryList,
@@ -253,6 +318,7 @@ class SalesOrderController extends GetxController {
       selectedItems.add(item);
     }
     sortSelectedItemsOnTop();
+
   }
 
 

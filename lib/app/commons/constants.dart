@@ -28,8 +28,7 @@ class Constants {
   static String sendOTP = 'User/SendOTP';
   static String IsUserIsAdmin = 'User/IsUserIsAdmin';
   static String GetItemListByBrandandCategory = 'Master/GetItemListbyFilters';
-  static String GetItemListByBrandandCategoryPaging =
-      'Master/GetItemListbyFilters_paging';
+  static String GetItemListByBrandandCategoryPaging = 'Master/GetItemListbyFilters_paging';
   static String SavePromoMessage = 'Master/Admin/SavePromoMessage';
   static String SaveSaleOrderfromcustomer = 'Customer/SaveSaleOrderfromcustomer';
   static String OrderLaterSaleOrderList = 'Customer/OrderLaterSaleOrderList';
@@ -85,7 +84,7 @@ class Constants {
   static String saleOrderRegister = 'Reports/SaleOrderRegister';
   // static String login = 'https://fraxinuswebapis.azurewebsites.net/api/User/UserLogin';
   static String login = 'https://gurukrupawebapis.azurewebsites.net/api/User/UserLogin';
-
+  static const String GetItemImages = "Master/GetItemImages";
 
   static List<CustomerData> customerList = [];
   static List<BookData> cashBankBookList = [];

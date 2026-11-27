@@ -2196,6 +2196,10 @@ void _showCustomSizeDialog(
   SalesOrderController controller,
   ItemData item,
 ) {
+
+  controller.selectedItemImage.value = item.imageUrl ?? '';
+  controller.getItemImagesApi(item.itemid!);
+
   final lengthController = TextEditingController();
   final widthController = TextEditingController();
   final pieceController = TextEditingController(
@@ -2211,6 +2215,9 @@ void _showCustomSizeDialog(
       return CustomSizeDialog(
         itemName: item.itemName ?? '',
         imageUrl: item.imageUrl ?? '',
+        images: controller.itemImages,
+        selectedImage: controller.selectedItemImage,
+        isImagesLoading: controller.isItemImagesLoading,
         lengthController: lengthController,
         widthController: widthController,
         pieceController: pieceController,
@@ -2278,15 +2285,21 @@ void _showCustomSizeDialog(
           }
 
           controller.updateQuantity(item, piece.toString());
+
+          final colorLabel = controller.selectedColor.value;
+          controller.selectedColors[item] = colorLabel;
           controller.customSizeLabels[item] =
               '($sizeLabel, $sqFtLabel Sq.ft)';
           controller.update();
           Navigator.pop(context);
-        },
+        }, selectedColor: controller.selectedColor,
+        onColorSelected: controller.selectColor,
       );
     },
   );
 }
+
+
 class _OutlineActionButton extends StatelessWidget {
   const _OutlineActionButton({
     required this.label,

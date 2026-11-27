@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.gurukrupa.gurukrupa.app-mergeDebugResources-35:/values-h720dp-v13/values-h720dp-v13.xml",
+            "map": [
+                {
+                    "source": "/Users/dreamworld/.gradle/caches/8.14/transforms/dd938e09d4709d4f0c1c95a9f1fd9b9c/transformed/appcompat-1.6.1/res/values-h720dp-v13/values-h720dp-v13.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "66",
+                        "endOffsets": "117"
+                    }
+                }
+            ]
+        }
+    ]
+}
