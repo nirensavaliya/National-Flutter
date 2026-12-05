@@ -83,7 +83,7 @@ class Constants {
   static String YYYY_MM_DD_HH_MM_SS_24 = 'YYYY_MM_DD_HH_MM_SS_24';
   static String saleOrderRegister = 'Reports/SaleOrderRegister';
   // static String login = 'https://fraxinuswebapis.azurewebsites.net/api/User/UserLogin';
-  static String login = 'https://gurukrupawebapis.azurewebsites.net/api/User/UserLogin';
+  static String login = 'https://nationalenterprisewebapis.azurewebsites.net/api/User/UserLogin';
   static const String GetItemImages = "Master/GetItemImages";
 
   static List<CustomerData> customerList = [];

@@ -711,7 +711,7 @@ class QuotationController extends GetxController {
     };
     var dio = Dio();
     var response = await dio.request(
-      'https://gurukrupawebapis.azurewebsites.net/api/Quotation/DeleteQuotation/$id',
+      'https://nationalenterprisewebapis.azurewebsites.net/api/Quotation/DeleteQuotation/$id',
       options: Options(
         method: 'PUT',
         headers: headers,

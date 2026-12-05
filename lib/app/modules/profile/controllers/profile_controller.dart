@@ -26,7 +26,7 @@ class ProfileController extends GetxController{
         token = GetStorageData.readString(GetStorageData.token);
       }
       final response = await Dio().get(
-        "https://gurukrupawebapis.azurewebsites.net/api/Customer/GetCustomerProfile",
+        "https://nationalenterprisewebapis.azurewebsites.net/api/Customer/GetCustomerProfile",
         options: Options(
           headers: {
             "accept": "*/*",

@@ -747,10 +747,10 @@ class ReceiptController extends GetxController {
         token = GetStorageData.readString(GetStorageData.token);
       }
 
-      print("Making GET request to: ${'https://gurukrupawebapis.azurewebsites.net/api/User/UserDetails'}");  // ✅ This prints the URL
+      print("Making GET request to: ${'https://nationalenterprisewebapis.azurewebsites.net/api/User/UserDetails'}");  // ✅ This prints the URL
 
       final response = await Dio().get(
-        "https://gurukrupawebapis.azurewebsites.net/api/User/UserDetails",
+        "https://nationalenterprisewebapis.azurewebsites.net/api/User/UserDetails",
         options: Options(
           headers: {
             "accept": "*/*",

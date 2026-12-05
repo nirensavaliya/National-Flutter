@@ -119,7 +119,7 @@ class CompanyCodeController extends GetxController {
     var code = "";
 
   Future<void> apiCallGetCompanyList(BuildContext context) async {
-    code = "DE0909";
+    code = "LA4841";
     codeController.forEach((element) {
       if(code.isEmpty)
         {
@@ -134,7 +134,7 @@ class CompanyCodeController extends GetxController {
 //DE0909
     final data = await GetAPIFunction().apiCall(
       apiName:
-          'https://nationalenterprisewebapis.azurewebsites.net/api/User/Companylist/DE0909',
+          'https://nationalenterprisewebapis.azurewebsites.net/api/User/Companylist/LA4841',
       context: context,
       params: formData,
     );
@@ -152,8 +152,8 @@ class CompanyCodeController extends GetxController {
   //   FormData formData = FormData.fromMap({});
   //
   //   final data = await GetAPIFunction().apiCall(
-  //     apiName: 'https://gurukrupawebapis.azurewebsites.net/api/User/Selectcompany/YZ9645/48',
-  //     // apiName: 'https://gurukrupawebapis.azurewebsites.net/api/User/Selectcompany/$code/$companyId',
+  //     apiName: 'https://nationalenterprisewebapis.azurewebsites.net/api/User/Selectcompany/YZ9645/48',
+  //     // apiName: 'https://nationalenterprisewebapis.azurewebsites.net/api/User/Selectcompany/$code/$companyId',
   //     context: context,
   //     params: formData,
   //   );
@@ -179,7 +179,7 @@ class CompanyCodeController extends GetxController {
 
     try {
       final data = await GetAPIFunction().apiCall(
-        apiName: 'https://nationalenterprisewebapis.azurewebsites.net/api/User/Selectcompany/DE0909/7',
+        apiName: 'https://nationalenterprisewebapis.azurewebsites.net/api/User/Selectcompany/LA4841/181',
         context: context,
         params: formData,
       );

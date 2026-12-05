@@ -1346,7 +1346,7 @@ bool isData = false;
     };
     var dio = Dio();
     var response = await dio.request(
-      'https://gurukrupawebapis.azurewebsites.net/api/SaleOrder/DeleteSaleOrder/$id',
+      'https://nationalenterprisewebapis.azurewebsites.net/api/SaleOrder/DeleteSaleOrder/$id',
       options: Options(
         method: 'PUT',
         headers: headers,

@@ -882,7 +882,7 @@ class SaleInvoiceController extends GetxController {
     };
     var dio = Dio();
     var response = await dio.request(
-      'https://gurukrupawebapis.azurewebsites.net/api/SaleInvoice/DeleteSaleInvoice/$id',
+      'https://nationalenterprisewebapis.azurewebsites.net/api/SaleInvoice/DeleteSaleInvoice/$id',
       options: Options(
         method: 'PUT',
         headers: headers,

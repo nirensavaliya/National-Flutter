@@ -108,7 +108,7 @@ class SignUpController extends GetxController {
     });
     var dio = Dio();
     var response = await dio.request(
-      'https://gurukrupawebapis.azurewebsites.net/api/User/CustomerSignup',
+      'https://nationalenterprisewebapis.azurewebsites.net/api/User/CustomerSignup',
       options: Options(
         method: 'POST',
         headers: headers,

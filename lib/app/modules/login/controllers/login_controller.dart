@@ -396,7 +396,7 @@ class LoginController extends GetxController with CodeAutoFill {
     try {
       final data = await GetAPIFunction().apiCall(
         apiName:
-        'https://nationalenterprisewebapis.azurewebsites.net/api/User/Selectcompany/DE0909/7',
+        'https://nationalenterprisewebapis.azurewebsites.net/api/User/Selectcompany/LA4841/181',
         context: context,
         params: formData,
       );
@@ -427,7 +427,7 @@ class LoginController extends GetxController with CodeAutoFill {
   }) async {
     try {
       final url =
-          'https://gurukrupawebapis.azurewebsites.net/api/User/SendOTP_DemoCustomer/$mobileNumber';
+          'https://nationalenterprisewebapis.azurewebsites.net/api/User/SendOTP_DemoCustomer/$mobileNumber';
 
       final data = await GetAPIFunction().apiCall(
         apiName: url,
